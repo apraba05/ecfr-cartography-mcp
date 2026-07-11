@@ -12,10 +12,14 @@ a FastMCP server that wires six tools over stdio, and a D3 visualizer for the
 README hero. All three share the same graph code so the picture can't drift from
 what the model sees.
 
-*Generate an interactive graph in your browser with*
-`python visualize.py 45 170 && open graph.html`
-*— force-directed layout, node size ~ in-degree, orphans in orange, stale
-targets rendered as red dashed ghosts, hover for section headings.*
+![45 CFR part 170 as a citation graph](docs/hero.png)
+
+*45 CFR part 170 rendered by `python visualize.py 45 170`. Node size scales
+with in-degree; the blue cluster centers on the twin hubs § 170.315 and
+§ 170.299; orphans (definitions, one-off subparts) sit orange on the
+periphery; and the red dashed ghost is § 170.503 — a citation target
+§ 170.599 still points at, even though § 170.503 was removed in the 2020
+ONC final rule.*
 
 ---
 
