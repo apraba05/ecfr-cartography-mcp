@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>eCFR Cartography — the regulatory graph, agent-navigable</title>
+<meta name="description" content="An MCP server that turns the US Code of Federal Regulations into an agent-navigable citation graph. Agents traverse the reg graph instead of skimming PDFs."/>
+<meta property="og:title" content="eCFR Cartography"/>
+<meta property="og:description" content="An MCP server that turns the US Code of Federal Regulations into an agent-navigable citation graph."/>
+<meta property="og:image" content="/hero.png"/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --border: #21262d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --orphan: #f0883e;
+    --ghost: #f85149;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+               font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter",
+                            sans-serif; line-height: 1.55; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+              font-size: 13px; }
+  pre { background: #0a0d12; border: 1px solid var(--border); border-radius: 8px;
+        padding: 14px 16px; overflow-x: auto; }
+  pre code { background: transparent; padding: 0; }
+  code { background: #21262d; padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
+  main { max-width: 880px; margin: 0 auto; padding: 60px 24px 100px; }
+  header { padding: 20px 24px; border-bottom: 1px solid var(--border);
+           display: flex; align-items: center; gap: 12px; }
+  header .brand { font-weight: 600; letter-spacing: 0.01em; font-size: 14px; }
+  header .brand span { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  header nav { margin-left: auto; display: flex; gap: 20px; font-size: 13px; }
+  h1 { font-size: 40px; line-height: 1.15; letter-spacing: -0.02em;
+       margin: 0 0 18px; font-weight: 700; }
+  h2 { font-size: 20px; margin: 48px 0 14px; letter-spacing: -0.01em; }
+  p.lead { font-size: 17px; color: var(--muted); max-width: 640px; margin: 0 0 32px; }
+  .cta { display: inline-flex; gap: 10px; align-items: center;
+         background: var(--accent); color: #0e1116; padding: 10px 18px;
+         border-radius: 8px; font-weight: 600; font-size: 14px;
+         margin-right: 10px; }
+  .cta:hover { text-decoration: none; opacity: 0.9; }
+  .cta.secondary { background: transparent; color: var(--text);
+                   border: 1px solid var(--border); }
+  .hero { margin: 40px 0 12px; border: 1px solid var(--border); border-radius: 12px;
+          overflow: hidden; display: block; }
+  .hero img { display: block; width: 100%; height: auto; }
+  .caption { color: var(--muted); font-size: 13px; margin: 8px 4px 0; }
+  .caption b { color: var(--text); font-weight: 600; }
+  .caption .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+                  margin: 0 4px 0 8px; vertical-align: middle; }
+  .caption .dot.hub { background: var(--accent); }
+  .caption .dot.orphan { background: var(--orphan); }
+  .caption .dot.ghost { background: transparent; border: 1px dashed var(--ghost); }
+  .tools { border: 1px solid var(--border); border-radius: 10px;
+           overflow: hidden; margin-top: 14px; }
+  .tools .row { display: grid; grid-template-columns: 240px 1fr;
+                gap: 20px; padding: 14px 18px; border-top: 1px solid var(--border);
+                font-size: 14px; }
+  .tools .row:first-child { border-top: 0; }
+  .tools .row code { font-size: 13px; }
+  .tools .row .desc { color: var(--muted); }
+  footer { border-top: 1px solid var(--border); padding: 24px;
+           color: var(--muted); font-size: 13px; text-align: center; }
+  @media (max-width: 640px) {
+    h1 { font-size: 30px; }
+    main { padding: 40px 20px 80px; }
+    .tools .row { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">eCFR Cartography <span>· MCP server</span></div>
+  <nav>
+    <a href="/graph.html">Interactive graph</a>
+    <a href="https://github.com/apraba05/ecfr-cartography-mcp">GitHub</a>
+    <a href="https://ashanpraba.dev">ashanpraba.dev</a>
+  </nav>
+</header>
+
+<main>
+
+<h1>The regulatory graph, agent-navigable.</h1>
+<p class="lead">
+  An MCP server that turns the US Code of Federal Regulations into a live
+  citation graph. Point an agent at 45&nbsp;CFR&nbsp;part&nbsp;170 and ask
+  <i>"which section anchors this part?"</i> or <i>"which citations are
+  stale?"</i> — you get structured, edge-by-edge answers grounded in the
+  live eCFR API instead of best-effort PDF skimming.
+</p>
+
+<p>
+  <a class="cta" href="/graph.html">Explore the graph →</a>
+  <a class="cta secondary" href="https://github.com/apraba05/ecfr-cartography-mcp">View on GitHub</a>
+</p>
+
+<a class="hero" href="/graph.html">
+  <img src="/hero.png" alt="Citation graph of 45 CFR part 170"/>
+</a>
+<p class="caption">
+  45&nbsp;CFR&nbsp;part&nbsp;170 (ONC health-IT certification).
+  <span class="dot hub"></span><b>Hubs</b> § 170.315 and § 170.299 anchor the
+  part with in-degree 9 each.
+  <span class="dot orphan"></span><b>Orphans</b> sit orange on the periphery.
+  <span class="dot ghost"></span>The red dashed <b>ghost § 170.503</b> is a
+  citation § 170.599 still points at — but § 170.503 was removed in the
+  2020 ONC final rule. That's a real regulatory-graph defect a compliance
+  team should notice.
+</p>
+
+<h2>Six tools over stdio</h2>
+<div class="tools">
+  <div class="row"><code>search_regulations</code>
+    <div class="desc">Full-text search across all 50 CFR titles.</div></div>
+  <div class="row"><code>get_part_structure</code>
+    <div class="desc">Ordered list of every section + heading.</div></div>
+  <div class="row"><code>get_section_text</code>
+    <div class="desc">Full section text plus every citation extracted from it.</div></div>
+  <div class="row"><code>map_part_references</code>
+    <div class="desc">Flagship. Full intra-part citation graph — nodes, edges, top-10 hubs, orphans, external refs, statutory authorities.</div></div>
+  <div class="row"><code>find_stale_references</code>
+    <div class="desc">Same-part citations whose target section can't be found. Candidates, not conclusions.</div></div>
+  <div class="row"><code>get_section_history</code>
+    <div class="desc">Every amendment version recorded for a section — point-in-time queries.</div></div>
+</div>
+
+<h2>Install</h2>
+<pre><code>git clone https://github.com/apraba05/ecfr-cartography-mcp
+cd ecfr-cartography-mcp
+python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+pytest -q                      # 18 offline tests
+pytest -m integration -q       # 5 live-API smoke tests
+python server.py --list        # confirms all 6 tools registered</code></pre>
+
+<h2>Wire it up to Claude Desktop or Claude Code</h2>
+<pre><code>{
+  "mcpServers": {
+    "ecfr-cartography": {
+      "command": "python",
+      "args": ["/absolute/path/to/ecfr-cartography-mcp/server.py"]
+    }
+  }
+}</code></pre>
+
+<h2>Three-minute demo</h2>
+<p style="color: var(--muted)">
+  In a Claude conversation with the server connected:
+</p>
+<ol style="color: var(--muted)">
+  <li><b>Search</b> — <code>search_regulations("electronic health records API")</code> → surfaces 45 CFR 170.</li>
+  <li><b>Map</b> — <code>map_part_references("45","170")</code> → 51 sections, 63 edges, hubs § 170.315 &amp; § 170.299.</li>
+  <li><b>Stale refs</b> — <code>find_stale_references("45","170")</code> → surfaces § 170.599 → § 170.503.</li>
+  <li><b>Prove it</b> — <code>get_section_history("45","170","170.503")</code> → removed on 2020-06-30.</li>
+  <li><b>Recover</b> — <code>get_section_text("45","170","170.503", date="2020-05-01")</code> → the pre-removal text.</li>
+</ol>
+
+</main>
+
+<footer>
+  MIT-licensed · built by
+  <a href="https://ashanpraba.dev">Ashan Praba</a> ·
+  <a href="https://github.com/apraba05/ecfr-cartography-mcp">source on GitHub</a>
+</footer>
+
+</body>
+</html>
