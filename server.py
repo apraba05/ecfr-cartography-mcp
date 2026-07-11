@@ -27,7 +27,7 @@ from citations import (
 
 USER_AGENT = (
     "ecfr-cartography-mcp/0.1 "
-    "(+https://github.com/ashan/ecfr-cartography-mcp; portfolio demo)"
+    "(+https://github.com/apraba05/ecfr-cartography-mcp; portfolio demo)"
 )
 BASE = "https://www.ecfr.gov"
 

@@ -40,7 +40,7 @@ than exceptions, so an LLM caller never sees a raw traceback.
 Requires Python 3.11+.
 
 ```bash
-git clone https://github.com/ashan/ecfr-cartography-mcp
+git clone https://github.com/apraba05/ecfr-cartography-mcp
 cd ecfr-cartography-mcp
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
