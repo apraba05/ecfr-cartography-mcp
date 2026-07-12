@@ -14,9 +14,9 @@ what the model sees.
 
 ![45 CFR part 170 as a citation graph](docs/hero.png)
 
-*45 CFR part 170 rendered by `python visualize.py 45 170`. Node size scales
-with in-degree; the blue cluster centers on the twin hubs § 170.315 and
-§ 170.299; orphans (definitions, one-off subparts) sit orange on the
+*45 CFR part 170 in the Cartography investigation workspace. Node size scales
+with in-degree; the federal-blue cluster centers on the twin hubs § 170.315
+and § 170.299; orphans (definitions, one-off subparts) sit ochre on the
 periphery; and the red dashed ghost is § 170.503 — a citation target
 § 170.599 still points at, even though § 170.503 was removed in the 2020
 ONC final rule.*

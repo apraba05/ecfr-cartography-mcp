@@ -1,176 +1,400 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>eCFR Cartography — the regulatory graph, agent-navigable</title>
-<meta name="description" content="An MCP server that turns the US Code of Federal Regulations into an agent-navigable citation graph. Agents traverse the reg graph instead of skimming PDFs."/>
-<meta property="og:title" content="eCFR Cartography"/>
-<meta property="og:description" content="An MCP server that turns the US Code of Federal Regulations into an agent-navigable citation graph."/>
-<meta property="og:image" content="https://ecfr-cartography-mcp.vercel.app/hero.png"/>
-<meta property="og:type" content="website"/>
-<meta name="twitter:card" content="summary_large_image"/>
-<style>
-  :root {
-    --bg: #0e1116;
-    --panel: #161b22;
-    --border: #21262d;
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --accent: #58a6ff;
-    --orphan: #f0883e;
-    --ghost: #f85149;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
-               font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter",
-                            sans-serif; line-height: 1.55; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-              font-size: 13px; }
-  pre { background: #0a0d12; border: 1px solid var(--border); border-radius: 8px;
-        padding: 14px 16px; overflow-x: auto; }
-  pre code { background: transparent; padding: 0; }
-  code { background: #21262d; padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
-  main { max-width: 880px; margin: 0 auto; padding: 60px 24px 100px; }
-  header { padding: 20px 24px; border-bottom: 1px solid var(--border);
-           display: flex; align-items: center; gap: 12px; }
-  header .brand { font-weight: 600; letter-spacing: 0.01em; font-size: 14px; }
-  header .brand span { color: var(--muted); font-weight: 400; margin-left: 8px; }
-  header nav { margin-left: auto; display: flex; gap: 20px; font-size: 13px; }
-  h1 { font-size: 40px; line-height: 1.15; letter-spacing: -0.02em;
-       margin: 0 0 18px; font-weight: 700; }
-  h2 { font-size: 20px; margin: 48px 0 14px; letter-spacing: -0.01em; }
-  p.lead { font-size: 17px; color: var(--muted); max-width: 640px; margin: 0 0 32px; }
-  .cta { display: inline-flex; gap: 10px; align-items: center;
-         background: var(--accent); color: #0e1116; padding: 10px 18px;
-         border-radius: 8px; font-weight: 600; font-size: 14px;
-         margin-right: 10px; }
-  .cta:hover { text-decoration: none; opacity: 0.9; }
-  .cta.secondary { background: transparent; color: var(--text);
-                   border: 1px solid var(--border); }
-  .hero { margin: 40px 0 12px; border: 1px solid var(--border); border-radius: 12px;
-          overflow: hidden; display: block; }
-  .hero img { display: block; width: 100%; height: auto; }
-  .caption { color: var(--muted); font-size: 13px; margin: 8px 4px 0; }
-  .caption b { color: var(--text); font-weight: 600; }
-  .caption .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-                  margin: 0 4px 0 8px; vertical-align: middle; }
-  .caption .dot.hub { background: var(--accent); }
-  .caption .dot.orphan { background: var(--orphan); }
-  .caption .dot.ghost { background: transparent; border: 1px dashed var(--ghost); }
-  .tools { border: 1px solid var(--border); border-radius: 10px;
-           overflow: hidden; margin-top: 14px; }
-  .tools .row { display: grid; grid-template-columns: 240px 1fr;
-                gap: 20px; padding: 14px 18px; border-top: 1px solid var(--border);
-                font-size: 14px; }
-  .tools .row:first-child { border-top: 0; }
-  .tools .row code { font-size: 13px; }
-  .tools .row .desc { color: var(--muted); }
-  footer { border-top: 1px solid var(--border); padding: 24px;
-           color: var(--muted); font-size: 13px; text-align: center; }
-  @media (max-width: 640px) {
-    h1 { font-size: 30px; }
-    main { padding: 40px 20px 80px; }
-    .tools .row { grid-template-columns: 1fr; gap: 4px; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1efe7">
+  <title>eCFR Cartography — Regulatory intelligence, mapped</title>
+  <meta name="description" content="Turn the US Code of Federal Regulations into an agent-navigable citation graph. Find structural hubs, isolated rules, and candidate stale references grounded in the live eCFR API.">
+  <meta property="og:title" content="eCFR Cartography">
+  <meta property="og:description" content="Regulatory intelligence, mapped. A live citation graph and MCP server for the US Code of Federal Regulations.">
+  <meta property="og:image" content="https://ecfr.ashanpraba.dev/hero.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    @font-face { font-family: Newsreader; src: url('./fonts/newsreader-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: Newsreader; src: url('./fonts/newsreader-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+    @font-face { font-family: Newsreader; src: url('./fonts/newsreader-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: Manrope; src: url('./fonts/manrope-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: Manrope; src: url('./fonts/manrope-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: Manrope; src: url('./fonts/manrope-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+    @font-face { font-family: 'IBM Plex Mono'; src: url('./fonts/ibm-plex-mono-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'IBM Plex Mono'; src: url('./fonts/ibm-plex-mono-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+
+    :root {
+      --canvas: #f1efe7;
+      --paper: #f8f6ef;
+      --paper-deep: #eae6da;
+      --ink: #1f1d18;
+      --muted: #6f6a5e;
+      --faint: #9b9589;
+      --rule: #d8d2c4;
+      --rule-dark: #b9b09e;
+      --red: #a33b2b;
+      --red-deep: #76281e;
+      --blue: #315b68;
+      --ochre: #b7742f;
+      --serif: Newsreader, Iowan Old Style, Baskerville, Georgia, serif;
+      --sans: Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--canvas); }
+    body { margin: 0; overflow-x: hidden; color: var(--ink); background: var(--canvas); font-family: var(--sans); font-size: 15px; line-height: 1.6; text-rendering: optimizeLegibility; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+    ::selection { color: var(--paper); background: var(--red); }
+
+    .shell { width: calc(100% - 48px); max-width: 1240px; margin: 0 auto; }
+    .masthead { position: relative; z-index: 10; border-bottom: 1px solid var(--rule); }
+    .masthead-inner { min-height: 72px; display: flex; align-items: center; gap: 28px; }
+    .brand { display: inline-flex; align-items: center; gap: 13px; font-family: var(--serif); font-size: 20px; letter-spacing: -.02em; }
+    .brand-mark { width: 28px; height: 28px; display: grid; place-items: center; color: var(--paper); background: var(--ink); border-radius: 50%; font-family: var(--serif); font-size: 16px; }
+    .brand small { margin-left: 3px; color: var(--faint); font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+    .masthead nav { margin-left: auto; display: flex; align-items: center; gap: 28px; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+    .masthead nav a { position: relative; }
+    .masthead nav a:not(.nav-action)::after { content: ''; position: absolute; left: 0; right: 100%; bottom: -5px; height: 1px; background: var(--ink); transition: right 180ms ease; }
+    .masthead nav a:hover::after { right: 0; }
+    .nav-action { padding: 9px 13px; color: var(--paper); background: var(--ink); border: 1px solid var(--ink); transition: background 180ms ease, color 180ms ease; }
+    .nav-action:hover { color: var(--ink); background: transparent; }
+    .mobile-nav { display: none; margin-left: auto; width: 40px; height: 40px; border: 1px solid var(--rule); color: var(--ink); background: transparent; }
+
+    .hero { padding: 88px 0 52px; border-bottom: 1px solid var(--rule); }
+    .eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 26px; color: var(--red); font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { content: ''; width: 28px; height: 1px; background: currentColor; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .55fr); gap: 10%; align-items: end; }
+    h1 { max-width: 850px; margin: 0; font-family: var(--serif); font-size: clamp(58px, 7.4vw, 106px); font-weight: 400; letter-spacing: -.057em; line-height: .9; }
+    h1 em { color: var(--red); font-weight: 400; }
+    .hero-aside { padding-bottom: 6px; }
+    .hero-aside p { margin: 0 0 28px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 16px; padding: 0 17px; border: 1px solid var(--ink); font-size: 12px; font-weight: 600; transition: transform 180ms ease, background 180ms ease, color 180ms ease; }
+    .button.primary { color: var(--paper); background: var(--ink); }
+    .button.secondary { background: transparent; }
+    .button:hover { transform: translateY(-2px); }
+    .button.primary:hover { color: var(--ink); background: transparent; }
+    .button.secondary:hover { color: var(--paper); background: var(--ink); }
+    .arrow { font-size: 15px; transition: transform 180ms ease; }
+    .button:hover .arrow { transform: translateX(3px); }
+
+    .ledger { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--rule); }
+    .metric { min-height: 150px; padding: 31px 28px 28px 0; border-right: 1px solid var(--rule); }
+    .metric:not(:first-child) { padding-left: 28px; }
+    .metric:last-child { border-right: 0; }
+    .metric strong { display: block; margin-bottom: 13px; font-family: var(--serif); font-size: 43px; font-weight: 400; letter-spacing: -.04em; line-height: 1; }
+    .metric strong.red { color: var(--red); }
+    .metric span { color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+
+    .section { padding: 100px 0; border-bottom: 1px solid var(--rule); }
+    .section-head { display: grid; grid-template-columns: 1fr 2fr; gap: 9%; margin-bottom: 48px; }
+    .section-index { color: var(--red); font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+    h2 { max-width: 780px; margin: 0; font-family: var(--serif); font-size: clamp(39px, 5vw, 66px); font-weight: 400; letter-spacing: -.045em; line-height: 1; }
+    h2 em { color: var(--red); font-weight: 400; }
+
+    .graph-frame { position: relative; overflow: hidden; height: min(69vw, 720px); min-height: 540px; border: 1px solid var(--rule-dark); background: var(--paper); box-shadow: 0 24px 60px rgba(51, 45, 34, .08); }
+    .graph-frame iframe { width: 100%; height: 100%; display: block; border: 0; }
+    .graph-label { position: absolute; top: 18px; left: 18px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid rgba(216, 210, 196, .9); color: var(--muted); background: rgba(248, 246, 239, .92); backdrop-filter: blur(10px); font-family: var(--mono); font-size: 9px; letter-spacing: .09em; text-transform: uppercase; pointer-events: none; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(163, 59, 43, .12); }
+    .graph-caption { display: grid; grid-template-columns: 1.5fr .75fr; gap: 11%; margin-top: 27px; }
+    .graph-caption p { margin: 0; color: var(--muted); font-size: 13px; }
+    .graph-caption strong { color: var(--ink); font-weight: 600; }
+    .legend { display: flex; flex-wrap: wrap; align-content: start; gap: 15px 19px; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .swatch { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+    .swatch.orphan { background: var(--ochre); }
+    .swatch.ghost { background: transparent; border: 1px dashed var(--red); }
+
+    .finding { display: grid; grid-template-columns: .72fr 1.38fr; border: 1px solid var(--rule-dark); background: var(--paper); }
+    .finding-marker { min-height: 410px; padding: 38px; display: flex; flex-direction: column; justify-content: space-between; color: var(--paper); background: var(--red-deep); }
+    .finding-marker span { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
+    .finding-marker strong { max-width: 260px; font-family: var(--serif); font-size: 47px; font-weight: 400; letter-spacing: -.04em; line-height: .96; }
+    .finding-body { padding: 53px 6vw; align-self: center; }
+    .finding-body blockquote { max-width: 650px; margin: 0 0 30px; font-family: var(--serif); font-size: clamp(28px, 3vw, 40px); letter-spacing: -.025em; line-height: 1.16; }
+    .finding-body p { max-width: 630px; margin: 0; color: var(--muted); font-size: 13px; }
+
+    .tool-ledger { border-top: 1px solid var(--rule-dark); }
+    .tool-row { display: grid; grid-template-columns: 56px 320px 1fr; gap: 25px; padding: 22px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+    .tool-number { color: var(--red); font-family: var(--mono); font-size: 9px; }
+    .tool-row code { font-family: var(--mono); font-size: 12px; font-weight: 500; }
+    .tool-row p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .code-card { position: relative; overflow: hidden; border: 1px solid var(--rule-dark); background: #24211c; }
+    .code-head { min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #454139; color: #aca69b; font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .copy-button { border: 0; color: #d6d0c5; background: transparent; font-family: var(--mono); font-size: 9px; cursor: pointer; }
+    .copy-button:hover { color: #fff; }
+    pre { min-height: 270px; margin: 0; padding: 28px 22px; overflow: auto; color: #e8e1d5; font-family: var(--mono); font-size: 11px; line-height: 1.9; tab-size: 2; }
+    pre .comment { color: #777168; }
+    pre .key { color: #d69a87; }
+    pre .string { color: #b8c8aa; }
+
+    .sequence { counter-reset: steps; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--rule-dark); }
+    .step { position: relative; min-height: 270px; padding: 28px 25px; border-right: 1px solid var(--rule); }
+    .step:last-child { border-right: 0; }
+    .step::before { counter-increment: steps; content: '0' counter(steps); display: block; margin-bottom: 52px; color: var(--red); font-family: var(--mono); font-size: 9px; }
+    .step strong { display: block; margin-bottom: 13px; font-family: var(--serif); font-size: 25px; font-weight: 400; letter-spacing: -.03em; }
+    .step p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .step code { color: var(--ink); font-family: var(--mono); font-size: 10px; }
+
+    .principles { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12%; }
+    .principles h2 { font-size: clamp(42px, 5vw, 70px); }
+    .principle-list { border-top: 1px solid var(--rule-dark); }
+    .principle { padding: 22px 0; display: grid; grid-template-columns: 32px 1fr; gap: 16px; border-bottom: 1px solid var(--rule); }
+    .principle span { color: var(--red); font-family: var(--mono); font-size: 9px; }
+    .principle p { margin: 0; color: var(--muted); font-size: 13px; }
+    .principle strong { color: var(--ink); font-weight: 600; }
+
+    footer { padding: 34px 0; }
+    .footer-inner { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: .07em; text-transform: uppercase; }
+    .footer-inner .brand { color: var(--ink); font-family: var(--serif); font-size: 17px; text-transform: none; letter-spacing: -.02em; }
+    .footer-links { justify-self: end; display: flex; gap: 22px; }
+    .footer-links a:hover { color: var(--ink); }
+
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 30; padding: 11px 14px; color: var(--paper); background: var(--ink); box-shadow: 0 12px 32px rgba(31, 29, 24, .18); font-size: 11px; transform: translateY(20px); opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 180ms ease; }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .shell { width: calc(100% - 36px); }
+      .masthead nav { display: none; }
+      .mobile-nav { display: grid; place-items: center; }
+      .hero { padding-top: 66px; }
+      .hero-grid, .section-head, .principles { grid-template-columns: 1fr; gap: 34px; }
+      .hero-aside { max-width: 580px; }
+      .ledger { grid-template-columns: repeat(2, 1fr); }
+      .metric:nth-child(2) { border-right: 0; }
+      .metric:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+      .finding { grid-template-columns: .8fr 1.2fr; }
+      .tool-row { grid-template-columns: 42px 250px 1fr; }
+      .sequence { grid-template-columns: repeat(2, 1fr); }
+      .step { border-bottom: 1px solid var(--rule); }
+      .step:nth-child(2n) { border-right: 0; }
+      .step:last-child { border-bottom: 0; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+      .footer-inner > span:nth-child(2) { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .shell { width: calc(100% - 28px); }
+      .masthead-inner { min-height: 62px; }
+      .brand small { display: none; }
+      .hero { padding: 52px 0 38px; }
+      h1 { font-size: clamp(47px, 14vw, 55px); }
+      .ledger { grid-template-columns: 1fr 1fr; }
+      .metric { min-height: 120px; padding: 23px 16px 22px 0; }
+      .metric:not(:first-child) { padding-left: 16px; }
+      .metric strong { font-size: 35px; }
+      .section { padding: 72px 0; }
+      .section-head { margin-bottom: 34px; }
+      .graph-frame { height: 620px; min-height: 0; }
+      .graph-caption { grid-template-columns: 1fr; gap: 23px; }
+      .finding { grid-template-columns: 1fr; }
+      .finding-marker { min-height: 270px; padding: 29px; }
+      .finding-marker strong { font-size: 40px; }
+      .finding-body { padding: 38px 28px; }
+      .tool-row { grid-template-columns: 32px 1fr; gap: 14px; }
+      .tool-row p { grid-column: 2; }
+      .install-grid { grid-template-columns: 1fr; }
+      pre { min-height: auto; font-size: 10px; }
+      .sequence { grid-template-columns: 1fr; }
+      .step { min-height: auto; padding: 25px 0; border-right: 0; }
+      .step::before { margin-bottom: 24px; }
+      .footer-inner { grid-template-columns: 1fr; }
+      .footer-links { justify-self: start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<header>
-  <div class="brand">eCFR Cartography <span>· MCP server</span></div>
-  <nav>
-    <a href="./graph.html">Interactive graph</a>
-    <a href="https://github.com/apraba05/ecfr-cartography-mcp">GitHub</a>
-    <a href="https://ashanpraba.dev">ashanpraba.dev</a>
-  </nav>
-</header>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="./" aria-label="eCFR Cartography home">
+        <span class="brand-mark" aria-hidden="true">§</span>
+        <span>eCFR Cartography <small>by Vulcan Technologies</small></span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#integration">Integration</a>
+        <a href="https://github.com/apraba05/ecfr-cartography-mcp">Source</a>
+        <a class="nav-action" href="./graph.html">Open live map</a>
+      </nav>
+      <a class="mobile-nav" href="./graph.html" aria-label="Open live regulatory map">↗</a>
+    </div>
+  </header>
 
-<main>
+  <main>
+    <section class="hero shell" aria-labelledby="hero-title">
+      <p class="eyebrow">Regulatory intelligence infrastructure</p>
+      <div class="hero-grid">
+        <h1 id="hero-title">Regulations are a graph. <em>Read them that way.</em></h1>
+        <div class="hero-aside">
+          <p>eCFR Cartography turns federal regulations into a live citation network that agents and analysts can traverse—edge by edge, version by version, grounded in the official eCFR API.</p>
+          <div class="actions">
+            <a class="button primary" href="./graph.html">Explore Part 170 <span class="arrow">→</span></a>
+            <a class="button secondary" href="#integration">Connect MCP</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<h1>The regulatory graph, agent-navigable.</h1>
-<p class="lead">
-  An MCP server that turns the US Code of Federal Regulations into a live
-  citation graph. Point an agent at 45&nbsp;CFR&nbsp;part&nbsp;170 and ask
-  <i>"which section anchors this part?"</i> or <i>"which citations are
-  stale?"</i> — you get structured, edge-by-edge answers grounded in the
-  live eCFR API instead of best-effort PDF skimming.
-</p>
+    <div class="shell ledger" aria-label="Live graph evidence">
+      <div class="metric"><strong>51</strong><span>Sections mapped</span></div>
+      <div class="metric"><strong>63</strong><span>Citation edges</span></div>
+      <div class="metric"><strong>2</strong><span>Structural hubs</span></div>
+      <div class="metric"><strong class="red">1</strong><span>Stale candidate</span></div>
+    </div>
 
-<p>
-  <a class="cta" href="./graph.html">Explore the graph →</a>
-  <a class="cta secondary" href="https://github.com/apraba05/ecfr-cartography-mcp">View on GitHub</a>
-</p>
+    <section class="section shell" aria-labelledby="map-title">
+      <div class="section-head">
+        <span class="section-index">01 / Live evidence</span>
+        <h2 id="map-title">One part. Every relationship. <em>Nothing hidden in the margins.</em></h2>
+      </div>
+      <div class="graph-frame">
+        <span class="graph-label"><span class="live-dot"></span> Interactive preview · drag to inspect</span>
+        <iframe src="./graph.html?embed=1" title="Interactive citation graph of 45 CFR Part 170" loading="eager"></iframe>
+      </div>
+      <div class="graph-caption">
+        <p><strong>45 CFR Part 170</strong> governs ONC health-IT certification. Node size reflects how often a section is referenced; links expose the part’s actual dependency structure. Search, drag, zoom, or select any section in the full workspace.</p>
+        <div class="legend" aria-label="Graph legend">
+          <span><i class="swatch"></i> Connected</span>
+          <span><i class="swatch orphan"></i> Orphan</span>
+          <span><i class="swatch ghost"></i> Missing target</span>
+        </div>
+      </div>
+    </section>
 
-<a class="hero" href="./graph.html">
-  <img src="./hero.png" alt="Citation graph of 45 CFR part 170"/>
-</a>
-<p class="caption">
-  45&nbsp;CFR&nbsp;part&nbsp;170 (ONC health-IT certification).
-  <span class="dot hub"></span><b>Hubs</b> § 170.315 and § 170.299 anchor the
-  part with in-degree 9 each.
-  <span class="dot orphan"></span><b>Orphans</b> sit orange on the periphery.
-  <span class="dot ghost"></span>The red dashed <b>ghost § 170.503</b> is a
-  citation § 170.599 still points at — but § 170.503 was removed in the
-  2020 ONC final rule. That's a real regulatory-graph defect a compliance
-  team should notice.
-</p>
+    <section class="section shell" aria-labelledby="finding-title">
+      <div class="section-head">
+        <span class="section-index">02 / Material finding</span>
+        <h2 id="finding-title">The graph catches what linear reading <em>makes easy to miss.</em></h2>
+      </div>
+      <article class="finding">
+        <div class="finding-marker">
+          <span>Candidate stale reference</span>
+          <strong>§ 170.599<br>→ 170.503</strong>
+        </div>
+        <div class="finding-body">
+          <blockquote>Part 170 still points to a section removed from the current regulation.</blockquote>
+          <p>Section 170.599 incorporates a standard by reference for § 170.503. The target section was removed on June 30, 2020. Cartography surfaces the dangling edge, then lets an agent recover the prior text and amendment history. It is an investigation lead—not an automated legal conclusion.</p>
+        </div>
+      </article>
+    </section>
 
-<h2>Six tools over stdio</h2>
-<div class="tools">
-  <div class="row"><code>search_regulations</code>
-    <div class="desc">Full-text search across all 50 CFR titles.</div></div>
-  <div class="row"><code>get_part_structure</code>
-    <div class="desc">Ordered list of every section + heading.</div></div>
-  <div class="row"><code>get_section_text</code>
-    <div class="desc">Full section text plus every citation extracted from it.</div></div>
-  <div class="row"><code>map_part_references</code>
-    <div class="desc">Flagship. Full intra-part citation graph — nodes, edges, top-10 hubs, orphans, external refs, statutory authorities.</div></div>
-  <div class="row"><code>find_stale_references</code>
-    <div class="desc">Same-part citations whose target section can't be found. Candidates, not conclusions.</div></div>
-  <div class="row"><code>get_section_history</code>
-    <div class="desc">Every amendment version recorded for a section — point-in-time queries.</div></div>
-</div>
+    <section class="section shell" id="capabilities" aria-labelledby="tools-title">
+      <div class="section-head">
+        <span class="section-index">03 / Agent surface</span>
+        <h2 id="tools-title">Six precise tools. <em>One grounded model of the law.</em></h2>
+      </div>
+      <div class="tool-ledger">
+        <div class="tool-row"><span class="tool-number">01</span><code>search_regulations</code><p>Search all 50 CFR titles and locate the part governing a topic.</p></div>
+        <div class="tool-row"><span class="tool-number">02</span><code>get_part_structure</code><p>Return the ordered structure of a part without downloading every section.</p></div>
+        <div class="tool-row"><span class="tool-number">03</span><code>get_section_text</code><p>Read one section, extract its citations, or recover its text at a prior date.</p></div>
+        <div class="tool-row"><span class="tool-number">04</span><code>map_part_references</code><p>Build nodes, edges, hubs, orphans, external citations, and statutory authorities.</p></div>
+        <div class="tool-row"><span class="tool-number">05</span><code>find_stale_references</code><p>Surface same-part citations whose target cannot be found in the current part.</p></div>
+        <div class="tool-row"><span class="tool-number">06</span><code>get_section_history</code><p>Trace every recorded amendment version for point-in-time investigation.</p></div>
+      </div>
+    </section>
 
-<h2>Install</h2>
-<pre><code>git clone https://github.com/apraba05/ecfr-cartography-mcp
+    <section class="section shell" id="integration" aria-labelledby="integration-title">
+      <div class="section-head">
+        <span class="section-index">04 / Integration</span>
+        <h2 id="integration-title">From clone to first investigation <em>in minutes.</em></h2>
+      </div>
+      <div class="install-grid">
+        <article class="code-card">
+          <div class="code-head"><span>Terminal · install</span><button class="copy-button" data-copy="install-code">Copy</button></div>
+          <pre id="install-code"><span class="comment"># Clone and create an isolated environment</span>
+git clone https://github.com/apraba05/ecfr-cartography-mcp
 cd ecfr-cartography-mcp
-python -m venv .venv &amp;&amp; source .venv/bin/activate
-pip install -r requirements.txt
-pytest -q                      # 18 offline tests
-pytest -m integration -q       # 5 live-API smoke tests
-python server.py --list        # confirms all 6 tools registered</code></pre>
+python -m venv .venv
+source .venv/bin/activate
 
-<h2>Wire it up to Claude Desktop or Claude Code</h2>
-<pre><code>{
-  "mcpServers": {
-    "ecfr-cartography": {
-      "command": "python",
-      "args": ["/absolute/path/to/ecfr-cartography-mcp/server.py"]
+pip install -r requirements.txt
+pytest -q
+python server.py --list</pre>
+        </article>
+        <article class="code-card">
+          <div class="code-head"><span>Claude · MCP configuration</span><button class="copy-button" data-copy="config-code">Copy</button></div>
+          <pre id="config-code">{
+  <span class="key">"mcpServers"</span>: {
+    <span class="key">"ecfr-cartography"</span>: {
+      <span class="key">"command"</span>: <span class="string">"python"</span>,
+      <span class="key">"args"</span>: [
+        <span class="string">"/absolute/path/to/server.py"</span>
+      ]
     }
   }
-}</code></pre>
+}</pre>
+        </article>
+      </div>
+    </section>
 
-<h2>Three-minute demo</h2>
-<p style="color: var(--muted)">
-  In a Claude conversation with the server connected:
-</p>
-<ol style="color: var(--muted)">
-  <li><b>Search</b> — <code>search_regulations("electronic health records API")</code> → surfaces 45 CFR 170.</li>
-  <li><b>Map</b> — <code>map_part_references("45","170")</code> → 51 sections, 63 edges, hubs § 170.315 &amp; § 170.299.</li>
-  <li><b>Stale refs</b> — <code>find_stale_references("45","170")</code> → surfaces § 170.599 → § 170.503.</li>
-  <li><b>Prove it</b> — <code>get_section_history("45","170","170.503")</code> → removed on 2020-06-30.</li>
-  <li><b>Recover</b> — <code>get_section_text("45","170","170.503", date="2020-05-01")</code> → the pre-removal text.</li>
-</ol>
+    <section class="section shell" aria-labelledby="sequence-title">
+      <div class="section-head">
+        <span class="section-index">05 / Investigation</span>
+        <h2 id="sequence-title">A complete regulatory trace <em>in five moves.</em></h2>
+      </div>
+      <div class="sequence">
+        <article class="step"><strong>Discover</strong><p><code>search_regulations</code><br>Locate Part 170 from a health-records API question.</p></article>
+        <article class="step"><strong>Map</strong><p><code>map_part_references</code><br>Resolve 51 sections into 63 explicit relationships.</p></article>
+        <article class="step"><strong>Detect</strong><p><code>find_stale_references</code><br>Surface the § 170.599 → § 170.503 candidate.</p></article>
+        <article class="step"><strong>Prove</strong><p><code>get_section_history</code><br>Confirm the target was removed on June 30, 2020.</p></article>
+        <article class="step"><strong>Recover</strong><p><code>get_section_text</code><br>Retrieve the pre-removal language at a chosen date.</p></article>
+      </div>
+    </section>
 
-</main>
+    <section class="section shell principles" aria-labelledby="principles-title">
+      <div>
+        <p class="eyebrow">Built for accountable AI</p>
+        <h2 id="principles-title">Evidence first. <em>Always.</em></h2>
+      </div>
+      <div class="principle-list">
+        <div class="principle"><span>01</span><p><strong>Authoritative source.</strong> Every answer starts with the official eCFR API, not a stale document corpus.</p></div>
+        <div class="principle"><span>02</span><p><strong>Reproducible extraction.</strong> Citation parsing is deterministic, offline-testable, and shared with the visualizer.</p></div>
+        <div class="principle"><span>03</span><p><strong>Honest uncertainty.</strong> Missing targets are candidates for review, never presented as legal conclusions.</p></div>
+        <div class="principle"><span>04</span><p><strong>Temporal context.</strong> Version history and point-in-time retrieval preserve what a rule meant when it applied.</p></div>
+      </div>
+    </section>
+  </main>
 
-<footer>
-  MIT-licensed · built by
-  <a href="https://ashanpraba.dev">Ashan Praba</a> ·
-  <a href="https://github.com/apraba05/ecfr-cartography-mcp">source on GitHub</a>
-</footer>
+  <footer>
+    <div class="shell footer-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">§</span> eCFR Cartography</a>
+      <span>MIT licensed · Built in Vancouver</span>
+      <div class="footer-links"><a href="https://github.com/apraba05/ecfr-cartography-mcp">GitHub</a><a href="https://ashanpraba.dev">Ashan Praba</a></div>
+    </div>
+  </footer>
 
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script>
+    const toast = document.querySelector('.toast');
+    let toastTimer;
+    function announce(message) {
+      toast.textContent = message;
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('visible'), 1800);
+    }
+
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const target = document.getElementById(button.dataset.copy);
+        try {
+          await navigator.clipboard.writeText(target.innerText);
+          button.textContent = 'Copied';
+          announce('Copied to clipboard');
+          setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+        } catch {
+          announce('Select the code and copy manually');
+        }
+      });
+    });
+  </script>
 </body>
 </html>
