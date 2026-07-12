@@ -50,12 +50,26 @@ def test_key_interactions_and_accessibility_contracts_are_present() -> None:
     assert "prefers-reduced-motion" in graph
 
 
-def test_every_graph_node_opens_its_official_ecfr_reference() -> None:
+def test_every_graph_node_can_open_its_official_ecfr_reference() -> None:
     graph = (WEB / "graph.html").read_text(encoding="utf-8")
 
     assert "const OFFICIAL_PART_URL = 'https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-D/part-170'" in graph
     assert "`${OFFICIAL_PART_URL}/section-${encodeURIComponent(datum.id)}`" in graph
     assert "https://www.ecfr.gov/on/2020-05-01/title-45/subtitle-A/subchapter-D/part-170/section-170.503" in graph
-    assert ".attr('role', 'link')" in graph
+    assert ".attr('role', 'button')" in graph
+    assert ".on('dblclick', (event, datum)" in graph
     assert "openOfficialReference(datum);" in graph
     assert 'id="official-link"' in graph
+
+
+def test_primary_node_click_isolates_without_opening_a_new_page() -> None:
+    graph = (WEB / "graph.html").read_text(encoding="utf-8")
+    click_handler = re.search(
+        r"\.on\('click', \(event, datum\) => \{(.*?)\}\)\s*\.on\('dblclick'",
+        graph,
+        re.DOTALL,
+    )
+
+    assert click_handler is not None
+    assert "selectNode(datum.id);" in click_handler.group(1)
+    assert "openOfficialReference" not in click_handler.group(1)

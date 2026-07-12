@@ -178,7 +178,7 @@
       <div class="legend" aria-label="Graph legend"><span><i></i> Connected</span><span class="orphan"><i></i> Orphan</span><span class="ghost"><i></i> Missing target</span></div>
     </div>
     <svg role="img" aria-labelledby="graph-title graph-description"><title id="graph-title">Citation network for 45 CFR Part 170</title><desc id="graph-description">An interactive force-directed graph with 51 regulatory sections, 63 citation edges, and one missing target candidate.</desc></svg>
-    <span class="canvas-note">Click a node to open official eCFR · drag canvas to pan · scroll to zoom</span>
+    <span class="canvas-note">Click to isolate · double-click to open eCFR · drag canvas to pan</span>
     <div class="loading"><span>Resolving regulatory graph</span></div>
     <div class="dependency-error" hidden>Unable to load the graph renderer. Check your connection and refresh.</div>
   </section>
@@ -239,8 +239,8 @@ const node = graph.append('g').selectAll('g')
   .join('g')
   .attr('class', 'node')
   .attr('tabindex', 0)
-  .attr('role', 'link')
-  .attr('aria-label', datum => `Open official eCFR reference for section ${datum.id}. ${cleanHeading(datum.heading)}. Incoming degree ${datum.in_degree}${datum.ghost ? '. Historical candidate stale reference' : datum.orphan ? '. Orphan section' : ''}`)
+  .attr('role', 'button')
+  .attr('aria-label', datum => `Isolate section ${datum.id} and its direct relationships. ${cleanHeading(datum.heading)}. Incoming degree ${datum.in_degree}${datum.ghost ? '. Historical candidate stale reference' : datum.orphan ? '. Orphan section' : ''}`)
   .call(d3.drag()
     .on('start', (event, datum) => {
       if (!event.active) simulation.alphaTarget(.24).restart();
@@ -272,7 +272,7 @@ node.append('text')
 const tooltip = d3.select('#tt');
 node
   .on('mouseenter', (event, datum) => {
-    tooltip.html(`<b>§ ${escapeHtml(datum.id)}</b><br>${escapeHtml(cleanHeading(datum.heading))}<br><span>${datum.in_degree} incoming · ${(outgoing.get(datum.id) || []).length} outgoing${datum.orphan ? ' · orphan' : ''}${datum.ghost ? ' · historical missing target' : ''}<br>Click to open the official eCFR reference ↗</span>`).classed('visible', true);
+    tooltip.html(`<b>§ ${escapeHtml(datum.id)}</b><br>${escapeHtml(cleanHeading(datum.heading))}<br><span>${datum.in_degree} incoming · ${(outgoing.get(datum.id) || []).length} outgoing${datum.orphan ? ' · orphan' : ''}${datum.ghost ? ' · historical missing target' : ''}<br>Click to isolate · double-click to open eCFR ↗</span>`).classed('visible', true);
   })
   .on('mousemove', event => {
     const x = Math.min(event.clientX + 14, window.innerWidth - 335);
@@ -283,13 +283,16 @@ node
   .on('click', (event, datum) => {
     event.stopPropagation();
     selectNode(datum.id);
+  })
+  .on('dblclick', (event, datum) => {
+    event.preventDefault();
+    event.stopPropagation();
     openOfficialReference(datum);
   })
   .on('keydown', (event, datum) => {
     if (event.key === 'Enter') {
       event.preventDefault();
       selectNode(datum.id);
-      openOfficialReference(datum);
     } else if (event.key === ' ') {
       event.preventDefault();
       selectNode(datum.id);
@@ -458,6 +461,8 @@ window.addEventListener('keydown', event => {
     search.focus();
   } else if (event.key.toLowerCase() === 'r' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
     resetView();
+  } else if (event.key.toLowerCase() === 'o' && selectedId && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+    openOfficialReference(nodeById.get(selectedId));
   } else if (event.key === 'Escape') {
     clearSelection();
     search.value = '';
