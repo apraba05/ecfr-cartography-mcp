@@ -48,3 +48,14 @@ def test_key_interactions_and_accessibility_contracts_are_present() -> None:
     assert "event.key === 'Escape'" in graph
     assert "prefers-reduced-motion" in landing
     assert "prefers-reduced-motion" in graph
+
+
+def test_every_graph_node_opens_its_official_ecfr_reference() -> None:
+    graph = (WEB / "graph.html").read_text(encoding="utf-8")
+
+    assert "const OFFICIAL_PART_URL = 'https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-D/part-170'" in graph
+    assert "`${OFFICIAL_PART_URL}/section-${encodeURIComponent(datum.id)}`" in graph
+    assert "https://www.ecfr.gov/on/2020-05-01/title-45/subtitle-A/subchapter-D/part-170/section-170.503" in graph
+    assert ".attr('role', 'link')" in graph
+    assert "openOfficialReference(datum);" in graph
+    assert 'id="official-link"' in graph

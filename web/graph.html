@@ -63,6 +63,10 @@
   .status-pill.orphan { color: #7c4917; background: rgba(183, 116, 47, .12); }
   .status-pill.ghost { color: var(--red); background: rgba(163, 59, 43, .1); }
   #section-heading { margin: 0 0 18px; font-family: var(--serif); font-size: 25px; font-weight: 400; letter-spacing: -.025em; line-height: 1.08; }
+  .official-link { min-height: 38px; margin: 0 0 13px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--ink); color: var(--paper); background: var(--ink); font-family: var(--mono); font-size: 8px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; transition: color 150ms ease, background 150ms ease; }
+  .official-link:hover { color: var(--ink); background: transparent; }
+  .official-link span { font-size: 12px; transition: transform 150ms ease; }
+  .official-link:hover span { transform: translate(2px, -2px); }
   .degree-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 19px; }
   .degree { padding: 10px; border: 1px solid var(--rule); }
   .degree strong { display: block; font-family: var(--serif); font-size: 21px; font-weight: 400; line-height: 1; }
@@ -159,6 +163,7 @@
       <div class="section-kicker"><code id="section-id">Select a node</code><span class="status-pill" id="section-status">Ready</span></div>
       <h2 id="section-heading">Choose any section to trace its regulatory neighborhood.</h2>
       <div id="section-details" hidden>
+        <a class="official-link" id="official-link" href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-D/part-170" target="_blank" rel="noopener noreferrer">Open official eCFR section <span aria-hidden="true">↗</span></a>
         <div class="degree-row"><div class="degree"><strong id="in-degree">0</strong><span>Incoming</span></div><div class="degree"><strong id="out-degree">0</strong><span>Outgoing</span></div></div>
         <div class="relation-block"><div class="relation-title"><span>Cited by</span><span id="incoming-count">0</span></div><div class="relation-list" id="incoming-list"></div></div>
         <div class="relation-block"><div class="relation-title"><span>References</span><span id="outgoing-count">0</span></div><div class="relation-list" id="outgoing-list"></div></div>
@@ -173,7 +178,7 @@
       <div class="legend" aria-label="Graph legend"><span><i></i> Connected</span><span class="orphan"><i></i> Orphan</span><span class="ghost"><i></i> Missing target</span></div>
     </div>
     <svg role="img" aria-labelledby="graph-title graph-description"><title id="graph-title">Citation network for 45 CFR Part 170</title><desc id="graph-description">An interactive force-directed graph with 51 regulatory sections, 63 citation edges, and one missing target candidate.</desc></svg>
-    <span class="canvas-note">Scroll to zoom · drag canvas to pan · drag nodes to arrange</span>
+    <span class="canvas-note">Click a node to open official eCFR · drag canvas to pan · scroll to zoom</span>
     <div class="loading"><span>Resolving regulatory graph</span></div>
     <div class="dependency-error" hidden>Unable to load the graph renderer. Check your connection and refresh.</div>
   </section>
@@ -224,14 +229,18 @@ const link = graph.append('g').attr('aria-hidden', 'true').selectAll('line')
 
 let selectedId = null;
 let searchQuery = '';
+const OFFICIAL_PART_URL = 'https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-D/part-170';
+const HISTORICAL_SECTION_URLS = new Map([
+  ['170.503', 'https://www.ecfr.gov/on/2020-05-01/title-45/subtitle-A/subchapter-D/part-170/section-170.503'],
+]);
 
 const node = graph.append('g').selectAll('g')
   .data(DATA.nodes)
   .join('g')
   .attr('class', 'node')
   .attr('tabindex', 0)
-  .attr('role', 'button')
-  .attr('aria-label', datum => `Section ${datum.id}. ${cleanHeading(datum.heading)}. Incoming degree ${datum.in_degree}${datum.ghost ? '. Candidate stale reference' : datum.orphan ? '. Orphan section' : ''}`)
+  .attr('role', 'link')
+  .attr('aria-label', datum => `Open official eCFR reference for section ${datum.id}. ${cleanHeading(datum.heading)}. Incoming degree ${datum.in_degree}${datum.ghost ? '. Historical candidate stale reference' : datum.orphan ? '. Orphan section' : ''}`)
   .call(d3.drag()
     .on('start', (event, datum) => {
       if (!event.active) simulation.alphaTarget(.24).restart();
@@ -263,7 +272,7 @@ node.append('text')
 const tooltip = d3.select('#tt');
 node
   .on('mouseenter', (event, datum) => {
-    tooltip.html(`<b>§ ${escapeHtml(datum.id)}</b><br>${escapeHtml(cleanHeading(datum.heading))}<br><span>${datum.in_degree} incoming · ${(outgoing.get(datum.id) || []).length} outgoing${datum.orphan ? ' · orphan' : ''}${datum.ghost ? ' · missing target candidate' : ''}</span>`).classed('visible', true);
+    tooltip.html(`<b>§ ${escapeHtml(datum.id)}</b><br>${escapeHtml(cleanHeading(datum.heading))}<br><span>${datum.in_degree} incoming · ${(outgoing.get(datum.id) || []).length} outgoing${datum.orphan ? ' · orphan' : ''}${datum.ghost ? ' · historical missing target' : ''}<br>Click to open the official eCFR reference ↗</span>`).classed('visible', true);
   })
   .on('mousemove', event => {
     const x = Math.min(event.clientX + 14, window.innerWidth - 335);
@@ -274,9 +283,14 @@ node
   .on('click', (event, datum) => {
     event.stopPropagation();
     selectNode(datum.id);
+    openOfficialReference(datum);
   })
   .on('keydown', (event, datum) => {
-    if (event.key === 'Enter' || event.key === ' ') {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      selectNode(datum.id);
+      openOfficialReference(datum);
+    } else if (event.key === ' ') {
       event.preventDefault();
       selectNode(datum.id);
     }
@@ -316,6 +330,14 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' }[char]));
 }
 
+function officialSectionUrl(datum) {
+  return HISTORICAL_SECTION_URLS.get(datum.id) || `${OFFICIAL_PART_URL}/section-${encodeURIComponent(datum.id)}`;
+}
+
+function openOfficialReference(datum) {
+  window.open(officialSectionUrl(datum), '_blank', 'noopener,noreferrer');
+}
+
 function selectNode(id, focus = false) {
   const datum = nodeById.get(id);
   if (!datum) return;
@@ -346,6 +368,10 @@ function renderInspector(datum) {
   status.textContent = datum.ghost ? 'Missing target' : datum.orphan ? 'Orphan' : datum.in_degree >= 8 ? 'Structural hub' : 'Connected';
   status.className = `status-pill${datum.ghost ? ' ghost' : datum.orphan ? ' orphan' : ''}`;
   document.getElementById('section-heading').textContent = cleanHeading(datum.heading);
+  const officialLink = document.getElementById('official-link');
+  officialLink.href = officialSectionUrl(datum);
+  officialLink.firstChild.textContent = datum.ghost ? 'Open historical eCFR section ' : 'Open official eCFR section ';
+  officialLink.setAttribute('aria-label', `${datum.ghost ? 'Open historical' : 'Open official'} eCFR reference for section ${datum.id} in a new tab`);
   document.getElementById('in-degree').textContent = incomingIds.length;
   document.getElementById('out-degree').textContent = outgoingIds.length;
   document.getElementById('incoming-count').textContent = incomingIds.length;
